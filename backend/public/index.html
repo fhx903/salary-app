@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>工资管理系统</title>
+  <style>
+    /* ========== 全局重置 ========== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f0f4f8;
+      color: #333;
+      min-height: 100vh;
+    }
+    /* ========== 蓝白配色主题 ========== */
+    :root {
+      --primary: #2b6cb0;
+      --primary-light: #ebf4ff;
+      --primary-dark: #1a365d;
+      --white: #ffffff;
+      --bg: #f0f4f8;
+      --border: #e2e8f0;
+      --text: #2d3748;
+      --text-light: #718096;
+      --success: #38a169;
+      --danger: #e53e3e;
+      --warning: #d69e2e;
+    }
+
+    /* ========== 页面容器 ========== */
+    .page {
+      display: none;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px;
+      padding-bottom: 80px;
+    }
+    .page.active { display: block; }
+
+    /* ========== 头部标题 ========== */
+    .header {
+      text-align: center;
+      padding: 20px 0;
+      color: var(--primary);
+    }
+    .header h1 { font-size: 22px; font-weight: 700; }
+    .header p { font-size: 14px; color: var(--text-light); margin-top: 4px; }
+
+    /* ========== 卡片 ========== */
+    .card {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary-light);
+    }
+
+    /* ========== 表单 ========== */
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+      background: var(--white);
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.15);
+    }
+    .form-group textarea { min-height: 80px; resize: vertical; }
+
+    /* ========== 按钮 ========== */
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: var(--white); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: var(--white); }
+    .btn-danger { background: var(--danger); color: var(--white); }
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 14px;
+      width: auto;
+      display: inline-block;
+    }
+
+    /* ========== 底部导航栏 ========== */
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+      max-width: 480px;
+      margin: 0 auto;
+      z-index: 100;
+    }
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-light);
+      cursor: pointer;
+      padding: 4px 12px;
+      border: none;
+      background: none;
+    }
+    .tab-item.active { color: var(--primary); }
+    .tab-item .icon {
+      font-size: 22px;
+      margin-bottom: 2px;
+    }
+
+    /* ========== 信息展示 ========== */
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 15px;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-row .label { color: var(--text-light); }
+    .info-row .value { font-weight: 600; color: var(--text); }
+    .info-row .value.primary { color: var(--primary); }
+    .info-row .value.success { color: var(--success); }
+
+    /* ========== 列表 ========== */
+    .list-item {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .list-item:last-child { border-bottom: none; }
+    .list-item .title { font-weight: 600; font-size: 15px; }
+    .list-item .sub { font-size: 13px; color: var(--text-light); margin-top: 4px; }
+    .list-item .actions { margin-top: 8px; display: flex; gap: 8px; }
+
+    /* ========== 徽章 ========== */
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .badge-pending { background: #fefcbf; color: #975a16; }
+    .badge-approved { background: #c6f6d5; color: #276749; }
+    .badge-rejected { background: #fed7d7; color: #9b2c2c; }
+
+    /* ========== 提示消息 ========== */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--white);
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      z-index: 999;
+      display: none;
+      max-width: 90%;
+    }
+    .toast.show { display: block; }
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--danger); }
+
+    /* ========== 加载动画 ========== */
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-light);
+    }
+
+    /* ========== 标题栏 ========== */
+    .top-bar {
+      background: var(--primary);
+      color: var(--white);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .top-bar .back-btn {
+      background: none;
+      border: none;
+      color: var(--white);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+    .top-bar .title { font-size: 17px; font-weight: 600; }
+
+    /* ========== 隐藏 ========== */
+    .hidden { display: none !important; }
+
+    /* ========== 登录页特殊样式 ========== */
+    .login-page {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+      background: linear-gradient(135deg, var(--primary) 0%, #4299e1 100%);
+    }
+    .login-page .login-box {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 32px 24px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    }
+    .login-page .login-title {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .login-page .login-sub {
+      text-align: center;
+      font-size: 14px;
+      color: var(--text-light);
+      margin-bottom: 24px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==================== 提示消息 ==================== -->
+<div id="toast" class="toast"></div>
+
+<!-- ==================== 登录页面 ==================== -->
+<div id="page-login" class="login-page">
+  <div class="login-box">
+    <div class="login-title">工资管理系统</div>
+    <div class="login-sub">请登录您的账号</div>
+    <div class="form-group">
+      <label>用户名</label>
+      <input type="text" id="login-username" placeholder="请输入用户名">
+    </div>
+    <div class="form-group">
+      <label>密码</label>
+      <input type="password" id="login-password" placeholder="请输入密码">
+    </div>
+    <button class="btn btn-primary" onclick="handleLogin()">登 录</button>
+    <div style="margin-top:16px;font-size:12px;color:var(--text-light);text-align:center;">
+      默认账号: boss/boss123 (老板) | emp001/123456 (员工)
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 顶部导航栏 (全局) ==================== -->
+<div id="top-bar" class="top-bar hidden">
+  <button class="back-btn" id="btn-back" onclick="handleBack()">&lt;</button>
+  <span class="title" id="top-title">首页</span>
+  <span style="margin-left:auto;font-size:13px;" id="top-username"></span>
+</div>
+
+<!-- ==================== 员工页面 ==================== -->
+
+<!-- 员工首页 -->
+<div id="page-employee-home" class="page">
+  <div class="header">
+    <h1>我的工作台</h1>
+    <p id="emp-welcome"></p>
+  </div>
+  <div class="card">
+    <div class="card-title">本月工资概况</div>
+    <div class="info-row">
+      <span class="label">姓名</span>
+      <span class="value" id="emp-name"></span>
+    </div>
+    <div class="info-row">
+      <span class="label">本月工资</span>
+      <span class="value primary" id="emp-salary"></span>
+    </div>
+    <div class="info-row">
+      <span class="label">本月工作天数</span>
+      <span class="value" id="emp-workdays"></span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">快速操作</div>
+    <button class="btn btn-outline" onclick="showPage('employee-leave')" style="margin-bottom:10px;">
+      提交请假申请
+    </button>
+    <button class="btn btn-outline" onclick="showPage('employee-leave-list')">
+      查看我的请假记录
+    </button>
+  </div>
+</div>
+
+<!-- 员工请假页 -->
+<div id="page-employee-leave" class="page">
+  <div class="card">
+    <div class="card-title">提交请假申请</div>
+    <div class="form-group">
+      <label>请假原因</label>
+      <textarea id="leave-reason" placeholder="请输入请假原因"></textarea>
+    </div>
+    <div class="form-group">
+      <label>开始日期</label>
+      <input type="date" id="leave-start">
+    </div>
+    <div class="form-group">
+      <label>结束日期</label>
+      <input type="date" id="leave-end">
+    </div>
+    <button class="btn btn-primary" onclick="submitLeaveRequest()">提交申请</button>
+  </div>
+</div>
+
+<!-- 员工请假记录页 -->
+<div id="page-employee-leave-list" class="page">
+  <div class="card">
+    <div class="card-title">我的请假记录</div>
+    <div id="emp-leave-list"></div>
+  </div>
+</div>
+
+<!-- ==================== 老板页面 ==================== -->
+
+<!-- 老板首页 -->
+<div id="page-boss-home" class="page">
+  <div class="header">
+    <h1>管理面板</h1>
+    <p id="boss-welcome"></p>
+  </div>
+  <div class="card">
+    <div class="card-title">快速操作</div>
+    <button class="btn btn-outline" onclick="showPage('boss-employees')" style="margin-bottom:10px;">
+      员工列表
+    </button>
+    <button class="btn btn-outline" onclick="showPage('boss-add-employee')" style="margin-bottom:10px;">
+      添加员工
+    </button>
+    <button class="btn btn-outline" onclick="showPage('boss-leave-requests')">
+      请假审批 (<span id="pending-count" style="color:var(--danger);font-weight:600;">0</span>)
+    </button>
+  </div>
+</div>
+
+<!-- 老板-员工列表 -->
+<div id="page-boss-employees" class="page">
+  <div class="card">
+    <div class="card-title">所有员工</div>
+    <div id="boss-employee-list"></div>
+  </div>
+</div>
+
+<!-- 老板-修改薪资 -->
+<div id="page-boss-edit-salary" class="page">
+  <div class="card">
+    <div class="card-title" id="edit-salary-title">修改薪资</div>
+    <div class="form-group">
+      <label>新薪资 (元)</label>
+      <input type="number" id="edit-salary-input" min="0" step="100">
+    </div>
+    <button class="btn btn-primary" onclick="confirmEditSalary()">确认修改</button>
+  </div>
+</div>
+
+<!-- 老板-添加员工 -->
+<div id="page-boss-add-employee" class="page">
+  <div class="card">
+    <div class="card-title">添加新员工</div>
+    <div class="form-group">
+      <label>用户名</label>
+      <input type="text" id="add-username" placeholder="登录用">
+    </div>
+    <div class="form-group">
+      <label>密码</label>
+      <input type="text" id="add-password" placeholder="登录密码">
+    </div>
+    <div class="form-group">
+      <label>姓名</label>
+      <input type="text" id="add-name" placeholder="员工姓名">
+    </div>
+    <div class="form-group">
+      <label>薪资 (元)</label>
+      <input type="number" id="add-salary" min="0" placeholder="月薪">
+    </div>
+    <button class="btn btn-primary" onclick="addEmployee()">添加员工</button>
+  </div>
+</div>
+
+<!-- 老板-请假审批 -->
+<div id="page-boss-leave-requests" class="page">
+  <div class="card">
+    <div class="card-title">待审批的请假申请</div>
+    <div id="boss-leave-list"></div>
+  </div>
+</div>
+
+<!-- ==================== 底部导航栏 ==================== -->
+<div id="tab-bar" class="tab-bar hidden">
+  <button class="tab-item active" data-page="home" onclick="switchTab('home')">
+    <span class="icon">&#8962;</span>
+    <span>首页</span>
+  </button>
+  <button class="tab-item" data-page="leave" onclick="switchTab('leave')">
+    <span class="icon">&#9998;</span>
+    <span>请假</span>
+  </button>
+  <button class="tab-item" onclick="handleLogout()">
+    <span class="icon">&#8617;</span>
+    <span>退出</span>
+  </button>
+</div>
+
+<!-- 老板底部导航 -->
+<div id="tab-bar-boss" class="tab-bar hidden">
+  <button class="tab-item active" data-page="home" onclick="switchTabBoss('home')">
+    <span class="icon">&#8962;</span>
+    <span>首页</span>
+  </button>
+  <button class="tab-item" data-page="employees" onclick="switchTabBoss('employees')">
+    <span class="icon">&#9783;</span>
+    <span>员工</span>
+  </button>
+  <button class="tab-item" data-page="approve" onclick="switchTabBoss('approve')">
+    <span class="icon">&#10003;</span>
+    <span>审批</span>
+  </button>
+  <button class="tab-item" onclick="handleLogout()">
+    <span class="icon">&#8617;</span>
+    <span>退出</span>
+  </button>
+</div>
+
+<script>
+// ==================== 配置 ====================
+// 手机用电脑的局域网IP地址替换 localhost
+const API_BASE = 'http://' + window.location.host;
+
+// ==================== 全局状态 ====================
+let currentUser = null;
+let currentPage = '';
+let editingEmployeeId = null;
+
+// ==================== 工具函数 ====================
+function $(id) { return document.getElementById(id); }
+
+function showToast(msg, type) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (type || '');
+  setTimeout(() => { t.className = 'toast'; }, 2500);
+}
+
+function showPage(pageId) {
+  // 隐藏所有页面
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  // 显示目标页面
+  const page = $(pageId);
+  if (page) page.classList.add('active');
+  currentPage = pageId;
+
+  // 更新顶部标题
+  const titles = {
+    'page-employee-home': '员工首页',
+    'page-employee-leave': '提交请假',
+    'page-employee-leave-list': '请假记录',
+    'page-boss-home': '老板首页',
+    'page-boss-employees': '员工列表',
+    'page-boss-edit-salary': '修改薪资',
+    'page-boss-add-employee': '添加员工',
+    'page-boss-leave-requests': '请假审批',
+  };
+  $('top-title').textContent = titles[pageId] || '首页';
+
+  // 刷新数据
+  if (pageId === 'page-employee-home' && currentUser) refreshEmployeeHome();
+  if (pageId === 'page-employee-leave-list' && currentUser) refreshEmpLeaveList();
+  if (pageId === 'page-boss-employees') refreshBossEmployees();
+  if (pageId === 'page-boss-leave-requests') refreshBossLeaveRequests();
+}
+
+// ==================== API 调用 ====================
+async function apiCall(path, method, body) {
+  try {
+    const opts = {
+      method: method,
+      headers: { 'Content-Type': 'application/json' },
+    };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(API_BASE + path, opts);
+    return await res.json();
+  } catch (err) {
+    showToast('网络错误: ' + err.message, 'error');
+    return null;
+  }
+}
+
+// ==================== 登录 ====================
+async function handleLogin() {
+  const username = $('login-username').value.trim();
+  const password = $('login-password').value.trim();
+  if (!username || !password) {
+    showToast('请输入用户名和密码', 'error');
+    return;
+  }
+  const result = await apiCall('/api/login', 'POST', { username, password });
+  if (!result) return;
+  if (result.success) {
+    currentUser = result.user;
+    showToast('登录成功: ' + currentUser.name, 'success');
+    if (currentUser.role === 'employee') {
+      showEmployeeUI();
+    } else if (currentUser.role === 'boss') {
+      showBossUI();
+    }
+  } else {
+    showToast(result.message, 'error');
+  }
+}
+
+// ==================== 员工界面 ====================
+function showEmployeeUI() {
+  $('page-login').style.display = 'none';
+  $('tab-bar').classList.remove('hidden');
+  $('tab-bar-boss').classList.add('hidden');
+  $('top-bar').classList.remove('hidden');
+  $('top-username').textContent = currentUser.name;
+  refreshEmployeeHome();
+  showPage('page-employee-home');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('#tab-bar .tab-item').forEach(t => t.classList.remove('active'));
+  event.target.closest('.tab-item').classList.add('active');
+  if (tab === 'home') showPage('page-employee-home');
+  else if (tab === 'leave') showPage('page-employee-leave');
+}
+
+async function refreshEmployeeHome() {
+  const result = await apiCall('/api/employee/info/' + currentUser.id, 'GET');
+  if (result && result.success) {
+    const d = result.data;
+    $('emp-welcome').textContent = '欢迎, ' + d.name;
+    $('emp-name').textContent = d.name;
+    $('emp-salary').textContent = d.salary + ' 元';
+    $('emp-workdays').textContent = d.workDays + ' 天';
+  }
+}
+
+async function submitLeaveRequest() {
+  const reason = $('leave-reason').value.trim();
+  const startDate = $('leave-start').value;
+  const endDate = $('leave-end').value;
+  if (!reason || !startDate || !endDate) {
+    showToast('请填写完整的请假信息', 'error');
+    return;
+  }
+  const result = await apiCall('/api/employee/leave-request', 'POST', {
+    userId: currentUser.id,
+    reason: reason,
+    startDate: startDate,
+    endDate: endDate,
+  });
+  if (result && result.success) {
+    showToast('请假申请已提交', 'success');
+    $('leave-reason').value = '';
+    $('leave-start').value = '';
+    $('leave-end').value = '';
+  } else if (result) {
+    showToast(result.message, 'error');
+  }
+}
+
+async function refreshEmpLeaveList() {
+  const result = await apiCall('/api/employee/leave-requests/' + currentUser.id, 'GET');
+  const container = $('emp-leave-list');
+  if (result && result.success) {
+    if (result.data.length === 0) {
+      container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-light);">暂无请假记录</div>';
+      return;
+    }
+    let html = '';
+    result.data.forEach(r => {
+      const statusMap = { pending: '待审批', approved: '已批准', rejected: '已拒绝' };
+      const badgeClass = { pending: 'badge-pending', approved: 'badge-approved', rejected: 'badge-rejected' };
+      const dateStr = new Date(r.createdAt).toLocaleDateString('zh-CN');
+      html += '<div class="list-item">' +
+        '<div class="title">' + r.reason + '</div>' +
+        '<div class="sub">' + r.startDate + ' ~ ' + r.endDate + ' | 提交于 ' + dateStr + '</div>' +
+        '<div style="margin-top:6px;"><span class="badge ' + badgeClass[r.status] + '">' + statusMap[r.status] + '</span></div>' +
+        (r.replyMessage ? '<div class="sub" style="margin-top:4px;color:var(--primary);">回复: ' + r.replyMessage + '</div>' : '') +
+        '</div>';
+    });
+    container.innerHTML = html;
+  }
+}
+
+// ==================== 老板界面 ====================
+function showBossUI() {
+  $('page-login').style.display = 'none';
+  $('tab-bar').classList.add('hidden');
+  $('tab-bar-boss').classList.remove('hidden');
+  $('top-bar').classList.remove('hidden');
+  $('top-username').textContent = currentUser.name;
+  $('boss-welcome').textContent = '欢迎, ' + currentUser.name;
+  refreshPendingCount();
+  showPage('page-boss-home');
+}
+
+function switchTabBoss(tab) {
+  document.querySelectorAll('#tab-bar-boss .tab-item').forEach(t => t.classList.remove('active'));
+  event.target.closest('.tab-item').classList.add('active');
+  if (tab === 'home') showPage('page-boss-home');
+  else if (tab === 'employees') showPage('page-boss-employees');
+  else if (tab === 'approve') showPage('page-boss-leave-requests');
+}
+
+async function refreshPendingCount() {
+  const result = await apiCall('/api/boss/leave-requests', 'GET');
+  if (result && result.success) {
+    $('pending-count').textContent = result.data.length;
+  }
+}
+
+async function refreshBossEmployees() {
+  const result = await apiCall('/api/boss/employees', 'GET');
+  const container = $('boss-employee-list');
+  if (result && result.success) {
+    if (result.data.length === 0) {
+      container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-light);">暂无员工</div>';
+      return;
+    }
+    let html = '';
+    result.data.forEach(e => {
+      html += '<div class="list-item">' +
+        '<div class="title">' + e.name + ' (' + e.username + ')</div>' +
+        '<div class="sub">薪资: ' + e.salary + ' 元 | 本月出勤: ' + e.workDays + ' 天</div>' +
+        '<div class="actions">' +
+        '<button class="btn btn-sm btn-primary" onclick="openEditSalary(' + e.id + ', \'' + e.name + '\', ' + e.salary + ')">调薪</button>' +
+        '<button class="btn btn-sm btn-danger" onclick="deleteEmployee(' + e.id + ', \'' + e.name + '\')">删除</button>' +
+        '</div>' +
+        '</div>';
+    });
+    container.innerHTML = html;
+  }
+}
+
+function openEditSalary(id, name, currentSalary) {
+  editingEmployeeId = id;
+  $('edit-salary-title').textContent = '修改 ' + name + ' 的薪资';
+  $('edit-salary-input').value = currentSalary;
+  showPage('page-boss-edit-salary');
+}
+
+async function confirmEditSalary() {
+  const salary = parseFloat($('edit-salary-input').value);
+  if (isNaN(salary) || salary < 0) {
+    showToast('请输入有效的薪资数额', 'error');
+    return;
+  }
+  const result = await apiCall('/api/boss/employee/' + editingEmployeeId + '/salary', 'PUT', { salary: salary });
+  if (result && result.success) {
+    showToast('薪资修改成功', 'success');
+    showPage('page-boss-employees');
+  } else if (result) {
+    showToast(result.message, 'error');
+  }
+}
+
+async function deleteEmployee(id, name) {
+  if (!confirm('确定要删除员工 "' + name + '" 吗？')) return;
+  const result = await apiCall('/api/boss/employee/' + id, 'DELETE');
+  if (result && result.success) {
+    showToast('已删除员工: ' + name, 'success');
+    refreshBossEmployees();
+  } else if (result) {
+    showToast(result.message, 'error');
+  }
+}
+
+async function addEmployee() {
+  const username = $('add-username').value.trim();
+  const password = $('add-password').value.trim();
+  const name = $('add-name').value.trim();
+  const salary = parseFloat($('add-salary').value) || 0;
+  if (!username || !password || !name) {
+    showToast('请填写完整信息', 'error');
+    return;
+  }
+  const result = await apiCall('/api/boss/employee', 'POST', {
+    username: username,
+    password: password,
+    name: name,
+    salary: salary,
+  });
+  if (result && result.success) {
+    showToast('添加员工成功', 'success');
+    $('add-username').value = '';
+    $('add-password').value = '';
+    $('add-name').value = '';
+    $('add-salary').value = '';
+    showPage('page-boss-employees');
+  } else if (result) {
+    showToast(result.message, 'error');
+  }
+}
+
+async function refreshBossLeaveRequests() {
+  const result = await apiCall('/api/boss/leave-requests', 'GET');
+  const container = $('boss-leave-list');
+  if (result && result.success) {
+    if (result.data.length === 0) {
+      container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-light);">暂无待审批的申请</div>';
+      return;
+    }
+    let html = '';
+    result.data.forEach(r => {
+      const dateStr = new Date(r.createdAt).toLocaleDateString('zh-CN');
+      html += '<div class="list-item">' +
+        '<div class="title">' + r.userName + ' - ' + r.reason + '</div>' +
+        '<div class="sub">' + r.startDate + ' ~ ' + r.endDate + ' | 提交于 ' + dateStr + '</div>' +
+        '<div class="actions">' +
+        '<button class="btn btn-sm btn-success" onclick="respondLeave(' + r.id + ', \'approved\')">批准</button>' +
+        '<button class="btn btn-sm btn-danger" onclick="respondLeave(' + r.id + ', \'rejected\')">拒绝</button>' +
+        '</div>' +
+        '</div>';
+    });
+    container.innerHTML = html;
+  }
+}
+
+async function respondLeave(id, status) {
+  const msg = status === 'approved' ? '批准' : '拒绝';
+  const replyMessage = prompt('请输入回复消息 (可选):');
+  const result = await apiCall('/api/boss/leave-request/' + id, 'PUT', {
+    status: status,
+    replyMessage: replyMessage || '',
+  });
+  if (result && result.success) {
+    showToast('已' + msg + '该请假申请', 'success');
+    refreshBossLeaveRequests();
+    refreshPendingCount();
+  } else if (result) {
+    showToast(result.message, 'error');
+  }
+}
+
+// ==================== 退出 ====================
+function handleLogout() {
+  currentUser = null;
+  $('page-login').style.display = 'flex';
+  $('tab-bar').classList.add('hidden');
+  $('tab-bar-boss').classList.add('hidden');
+  $('top-bar').classList.add('hidden');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  $('login-username').value = '';
+  $('login-password').value = '';
+}
+
+// ==================== 返回 ====================
+function handleBack() {
+  if (currentUser && currentUser.role === 'employee') {
+    showPage('page-employee-home');
+  } else if (currentUser && currentUser.role === 'boss') {
+    showPage('page-boss-home');
+  }
+}
+
+// ==================== 初始化 ====================
+// 设置日期输入框的默认值
+const today = new Date();
+document.addEventListener('DOMContentLoaded', function() {
+  $('leave-start').value = today.toISOString().split('T')[0];
+  const nextWeek = new Date(today);
+  nextWeek.setDate(nextWeek.getDate() + 3);
+  $('leave-end').value = nextWeek.toISOString().split('T')[0];
+});
+</script>
+</body>
+</html>
