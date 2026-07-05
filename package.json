@@ -1,0 +1,9 @@
+{
+  "name": "salary-backend",
+  "version": "1.0.0",
+  "description": "工资管理系统后端 (纯Node.js, 无需依赖)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
